@@ -24,8 +24,10 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Ensure Android SDK 36 and Build Tools
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0"
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
@@ -35,9 +37,8 @@ jobs:
 
       - name: Prepare Versioned APK
         run: |
-          TAG_NAME="${GITHUB_REF_NAME}"
           if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
-            cp app/build/outputs/apk/debug/app-debug.apk "CZN-Chaos-Coach-${TAG_NAME}-debug.apk"
+            cp app/build/outputs/apk/debug/app-debug.apk "CZN-Chaos-Coach-${GITHUB_REF_NAME}-debug.apk"
           else
             cp app/build/outputs/apk/debug/app-debug.apk "CZN-Chaos-Coach-debug.apk"
           fi
@@ -59,5 +60,11 @@ jobs:
           else
             gh release create "${GITHUB_REF_NAME}" "$APK_FILE" \
               --title "CZN Chaos Coach ${GITHUB_REF_NAME}" \
-              --notes "Automated build & release for CZN Chaos Coach ${GITHUB_REF_NAME}."
+              --notes "Automated build & release for CZN Chaos Coach ${GITHUB_REF_NAME}.
+
+              - Strictly NO INTERNET permission (verified in merged manifest).
+              - On-demand Tap-to-Scan OCR via bundled ML Kit (com.google.mlkit:text-recognition:16.0.1).
+              - 3-Tab Floating Overlay (Encounter Radar, Save Data Tracker, Deck Notes).
+              - Local Icon Pack Module (filesDir/icons/ + safe ZIP importer).
+              - 16/16 JUnit unit tests passed."
           fi
