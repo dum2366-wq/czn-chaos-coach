@@ -13,12 +13,15 @@ import android.content.pm.ServiceInfo
 import android.graphics.PixelFormat
 import android.os.Build
 import android.os.IBinder
+import android.provider.Settings
 import android.util.DisplayMetrics
+import android.view.ContextThemeWrapper
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.ImageView
+import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.example.cznchaoscoach.R
@@ -88,24 +91,52 @@ class FloatingOverlayService : Service() {
                 }
 
                 // Start foreground WITH mediaProjection type before creating projection (Android 14+)
-                startForegroundCompat(useMediaProjectionType = true, scanActive = true)
+                val fgOk = runCatching {
+                    startForegroundCompat(useMediaProjectionType = true, scanActive = true)
+                }.onFailure { e ->
+                    Toast.makeText(
+                        this,
+                        "Gagal memulai layanan scan: ${e.message ?: e.javaClass.simpleName}",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }.isSuccess
+
+                if (!fgOk) {
+                    stopSelf()
+                    return START_NOT_STICKY
+                }
 
                 if (resultCode == Activity.RESULT_OK && data != null) {
-                    val started = captureHelper.start(resultCode, data)
+                    val started = runCatching { captureHelper.start(resultCode, data) }.getOrElse { e ->
+                        Toast.makeText(
+                            this,
+                            "Gagal memulai tangkap layar: ${e.message ?: e.javaClass.simpleName}",
+                            Toast.LENGTH_LONG
+                        ).show()
+                        false
+                    }
                     isScanModeActive = started
                     updateNotification(isScanModeActive)
                 } else {
                     isScanModeActive = false
                     updateNotification(false)
                 }
-                ensureOverlayViews()
+                if (!ensureOverlayViews()) {
+                    stopSelf()
+                    return START_NOT_STICKY
+                }
                 panelView?.onScanAvailabilityChanged()
             }
             ACTION_START_MANUAL, null -> {
                 captureHelper.release()
                 isScanModeActive = false
-                startForegroundCompat(useMediaProjectionType = false, scanActive = false)
-                ensureOverlayViews()
+                // Do NOT startForeground() with mediaProjection type in manual mode on Android 14/15/16
+                runCatching { stopForeground(STOP_FOREGROUND_REMOVE) }
+                updateNotification(false)
+                if (!ensureOverlayViews()) {
+                    stopSelf()
+                    return START_NOT_STICKY
+                }
                 panelView?.onScanAvailabilityChanged()
             }
         }
@@ -170,17 +201,32 @@ class FloatingOverlayService : Service() {
     }
 
     private fun updateNotification(scanActive: Boolean) {
-        val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        nm.notify(NOTIF_ID, buildNotification(scanActive))
+        runCatching {
+            val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            nm.notify(NOTIF_ID, buildNotification(scanActive))
+        }
     }
 
-    private fun ensureOverlayViews() {
-        if (bubbleView == null) {
-            createBubbleView()
+    private fun ensureOverlayViews(): Boolean {
+        if (!Settings.canDrawOverlays(this)) {
+            Toast.makeText(this, "Izin Overlay belum aktif.", Toast.LENGTH_SHORT).show()
+            return false
         }
-        if (panelView == null) {
-            createPanelView()
-        }
+        return runCatching {
+            if (bubbleView == null) {
+                createBubbleView()
+            }
+            if (panelView == null) {
+                createPanelView()
+            }
+            true
+        }.onFailure { e ->
+            Toast.makeText(
+                this,
+                "Gagal menampilkan floating: ${e.message ?: e.javaClass.simpleName}",
+                Toast.LENGTH_LONG
+            ).show()
+        }.getOrDefault(false)
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -229,7 +275,7 @@ class FloatingOverlayService : Service() {
                     }
                     params.x = initialX + dx
                     params.y = initialY + dy
-                    windowManager.updateViewLayout(bubble, params)
+                    runCatching { windowManager.updateViewLayout(bubble, params) }
                     true
                 }
                 MotionEvent.ACTION_UP -> {
@@ -263,8 +309,9 @@ class FloatingOverlayService : Service() {
         val panelWidth = minOf(dp(330), (metrics.widthPixels - dp(20)).coerceAtLeast(dp(240)))
         val panelHeight = minOf(dp(440), (metrics.heightPixels * 0.72f).toInt().coerceAtLeast(dp(260)))
 
+        val themedContext = ContextThemeWrapper(this, R.style.Theme_CZNChaosCoach)
         val panel = OverlayPanelView(
-            context = this,
+            context = themedContext,
             canScanScreen = { isScanModeActive && captureHelper.isReady },
             onScanRequested = { performSingleOcrScan() },
             onRequestFocusMode = { wantFocus -> setPanelFocusable(wantFocus) },
@@ -396,7 +443,7 @@ class FloatingOverlayService : Service() {
             val intent = Intent(context, FloatingOverlayService::class.java).apply {
                 action = ACTION_START_MANUAL
             }
-            context.startForegroundService(intent)
+            context.startService(intent)
         }
 
         fun startWithProjection(context: Context, resultCode: Int, data: Intent) {

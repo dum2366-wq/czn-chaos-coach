@@ -35,7 +35,6 @@ import com.example.cznchaoscoach.data.NamedItem
 import com.example.cznchaoscoach.data.SaveRules
 import com.example.cznchaoscoach.domain.EncounterFuzzyMatcher
 import com.example.cznchaoscoach.domain.SaveDataCalculator
-import com.google.android.material.button.MaterialButton
 
 /**
  * Compact 3-tab floating overlay panel designed for landscape and narrow split screens
@@ -82,7 +81,7 @@ class OverlayPanelView(
     private lateinit var radarStatusText: TextView
     private lateinit var radarResultsList: LinearLayout
     private lateinit var radarSearchInput: EditText
-    private lateinit var scanButton: MaterialButton
+    private lateinit var scanButton: TextView
 
     private lateinit var saveCardsHost: LinearLayout
     private lateinit var decksResultsList: LinearLayout
@@ -158,7 +157,13 @@ class OverlayPanelView(
         val ready = canScanScreen()
         scanButton.isEnabled = ready
         scanButton.text = if (ready) "Scan" else "Manual"
-        scanButton.alpha = if (ready) 1f else 0.6f
+        scanButton.alpha = if (ready) 1f else 0.65f
+        scanButton.background = roundedBg(
+            if (ready) color(R.color.accent_primary) else color(R.color.bg_surface_alt),
+            dp(8).toFloat(),
+            if (ready) color(R.color.accent_primary) else color(R.color.border_subtle)
+        )
+        scanButton.setTextColor(if (ready) Color.parseColor("#05131E") else color(R.color.text_secondary))
     }
 
     private fun buildHeader() {
@@ -267,15 +272,12 @@ class OverlayPanelView(
             }
         }
 
-        scanButton = MaterialButton(context).apply {
+        scanButton = TextView(context).apply {
             text = "Scan"
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
-            minHeight = 0
-            minimumHeight = 0
-            setPadding(dp(10), dp(6), dp(10), dp(6))
-            insetTop = 0
-            insetBottom = 0
-            cornerRadius = dp(8)
+            typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+            setPadding(dp(12), dp(6), dp(12), dp(6))
             setOnClickListener {
                 onRequestFocusMode(false)
                 onScanRequested()
