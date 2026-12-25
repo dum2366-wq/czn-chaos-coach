@@ -1,0 +1,51 @@
+[
+  {
+    "id": "gallery_of_possibilities_sample",
+    "title": "Gallery of Possibilities",
+    "region": "Sample",
+    "options": [
+      {
+        "choice": "Ask about the artwork",
+        "condition": "Have Equipment #001 (1 star+)",
+        "conditionIconId": "eq_001",
+        "outcome": "Apply Divine Epiphany to 1 random card",
+        "tags": ["Divine", "Epiphany"]
+      },
+      {
+        "choice": "Destroy the canvas",
+        "condition": null,
+        "conditionIconId": null,
+        "outcome": "Decrease Stress of allies by 6",
+        "tags": ["Stress"]
+      }
+    ]
+  },
+  {
+    "id": "whispering_altar_sample",
+    "title": "Whispering Altar",
+    "region": "Sample",
+    "options": [
+      {
+        "choice": "Offer a fragment of memory",
+        "condition": null,
+        "conditionIconId": null,
+        "outcome": "Remove 1 card from target Combatant deck",
+        "tags": ["Remove"]
+      },
+      {
+        "choice": "Mirror the relic",
+        "condition": "Have any Rare Equipment",
+        "conditionIconId": "eq_rare_sample",
+        "outcome": "Copy 1 non-starting card in deck",
+        "tags": ["Copy", "Equipment"]
+      },
+      {
+        "choice": "Ignore the voice",
+        "condition": null,
+        "conditionIconId": null,
+        "outcome": "Gain 1 Curse card and increase Stress by 4",
+        "tags": ["Curse", "Stress"]
+      }
+    ]
+  }
+]

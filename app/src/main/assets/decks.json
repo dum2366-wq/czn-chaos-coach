@@ -1,0 +1,29 @@
+[
+  {
+    "combatant": "Orlea",
+    "iconId": "orlea",
+    "copyPriority": [
+      { "name": "Softie", "iconId": "softie" },
+      "Creation Pulse"
+    ],
+    "removePriority": ["Basic Strike"],
+    "epiphanyTargets": ["Retain synergy", "Creation upgrade"],
+    "equipmentTargets": [
+      { "name": "Sample Equipment #001", "iconId": "eq_001" }
+    ],
+    "notes": "Contoh template — sesuaikan atau impor file decks.json pribadi."
+  },
+  {
+    "combatant": "Vanguard Sample",
+    "iconId": "vanguard_sample",
+    "copyPriority": [
+      { "name": "Guard Breaker", "iconId": "guard_breaker" }
+    ],
+    "removePriority": ["Basic Defend", "Basic Strike"],
+    "epiphanyTargets": ["Shield scaling", "Divine draw engine"],
+    "equipmentTargets": [
+      { "name": "God's Hammer Target", "iconId": "eq_hammer" }
+    ],
+    "notes": "Contoh build kedua — simpan catatan prioritas copy/remove/equipment di sini."
+  }
+]

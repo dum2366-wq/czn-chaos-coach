@@ -1,0 +1,26 @@
+# Gradle & Android Studio
+.gradle/
+build/
+app/build/
+local.properties
+*.iml
+.idea/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Signing & Secrets
+*.jks
+*.keystore
+keystore.properties
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Local icon packs & archives (do NOT commit game assets)
+icon_pack/
+icons/
+*.zip
+
+.kotlin/

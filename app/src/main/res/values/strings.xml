@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">CZN Chaos Coach</string>
+    <string name="notif_channel_name">CZN Chaos Coach Overlay</string>
+    <string name="notif_channel_desc">Notifikasi aktif saat floating overlay berjalan.</string>
+    <string name="notif_title">CZN Chaos Coach aktif</string>
+    <string name="notif_text_manual">Mode Manual Only siap digunakan.</string>
+    <string name="notif_text_scan">Mode Tap-to-Scan siap digunakan.</string>
+    <string name="action_stop_close">Stop &amp; Tutup</string>
+</resources>

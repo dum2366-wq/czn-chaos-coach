@@ -1,0 +1,18 @@
+{
+  "version": "Season 2 overhaul (2026-02-04)",
+  "costs": {
+    "neutralCard": 20,
+    "forbiddenCard": 20,
+    "monsterCommon": 20,
+    "monsterRare": 50,
+    "monsterLegendary": 80,
+    "divineEpiphany": 20,
+    "equipmentRefinement": 10,
+    "startingCardRemoved": 20,
+    "duplicationLadder": [0, 0, 40, 40]
+  },
+  "limits": {
+    "maxRemovals": 5,
+    "maxDuplicates": 4
+  }
+}
